@@ -119,3 +119,10 @@ For privacy questions, grievance redressal, or data deletion requests, contact:
 - **Developer:** Akash Gohil
 - **Email:** akashgohil.work@gmail.com
 - **Repository:** Project issue tracker on GitHub (for public non-personal bug reports only)
+
+---
+
+## 9. Related Commercial & Legal Policies
+
+- [Terms of Service & Commercial License](./TERMS_OF_SERVICE.md)
+- [Refund, Returns & Cancellation Policy](./REFUND_POLICY.md)
