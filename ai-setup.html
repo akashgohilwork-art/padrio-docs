@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Padrio AI Operator — PC MCP Setup Guide</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+      line-height: 1.65;
+      color: #111827;
+      background: #f9fafb;
+    }
+    nav.legal-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid #d1d5db;
+      font-size: 0.94rem;
+    }
+    nav.legal-nav a {
+      text-decoration: none;
+      font-weight: 500;
+      color: #2563eb;
+    }
+    nav.legal-nav a.active {
+      color: #111827;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    @media (prefers-color-scheme: dark) {
+      body { color: #e5e7eb; background: #0e1117; }
+      a, nav.legal-nav a { color: #60a5fa; }
+      nav.legal-nav a.active { color: #f9fafb; }
+      nav.legal-nav { border-bottom-color: #273042; }
+      code, pre { background: #1f2937; }
+      blockquote { border-left-color: #374151; color: #cbd5e1; }
+      th { background: #161b24; }
+      td, th, hr { border-color: #273042; }
+    }
+    h1 { font-size: 1.9rem; margin-bottom: 0.5rem; }
+    h2 { font-size: 1.35rem; margin-top: 2rem; }
+    h3 { font-size: 1.1rem; margin-top: 1.4rem; }
+    hr { border: none; border-top: 1px solid #d1d5db; margin: 1.6rem 0; }
+    code { background: #e5e7eb; padding: 2px 6px; border-radius: 5px; font-size: 0.9em; }
+    pre { background: #e5e7eb; padding: 14px 16px; border-radius: 10px; overflow-x: auto; line-height: 1.45; }
+    pre code { background: transparent; padding: 0; font-size: 0.88rem; }
+    blockquote { margin: 1rem 0; padding: 8px 14px; border-left: 3px solid #9ca3af; color: #374151; }
+    ul, ol { padding-left: 1.45rem; }
+    li { margin: 0.4rem 0; }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+    th, td { border: 1px solid #d1d5db; padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: #f3f4f6; }
+  </style>
+</head>
+<body>
+<nav class="legal-nav" aria-label="Legal & Setup Documents"><a href="./" class="">Privacy Policy</a><a href="./terms.html" class="">Terms of Service</a><a href="./refund-policy.html" class="">Refund &amp; Cancellation Policy</a><a href="./ai-setup.html" class="active">AI Setup Guide</a></nav>
+<h1>Padrio AI Operator — PC MCP Setup Guide</h1>
+<p><strong>Applies to:</strong> Padrio (<code>com.padrio</code>, <code>AI Operator</code> Workspace Mode) + Desktop Bridge (<code>padrio</code> v2.2.0)</p>
+<p><strong>Supported Host OS:</strong> Windows 10 &amp; Windows 11 (64-bit)</p>
+<p><strong>Support Contact:</strong> akashgohil.work@gmail.com</p>
+<hr>
+<h2>What This Guide Sets Up</h2>
+<p><strong>Padrio</strong> on your Android phone (and optional Wear OS watch) executes real Bluetooth Classic HID keystrokes, mouse movements, and safety approvals. Because Android cannot screenshot your PC desktop or list Windows application titles remotely, your computer runs the lightweight, open-source <strong>Padrio MCP Server</strong> (<code>padrio</code>, Apache-2.0) locally and talks to your phone over USB or Wireless ADB (<code>127.0.0.1:8765</code>).</p>
+<blockquote><p><strong>100% Local Loopback:</strong> Commands travel strictly between your AI client (Claude Desktop, Claude Code, Cursor) -&gt; local <code>adb forward tcp:8765 tcp:8765</code> -&gt; Padrio on your phone -&gt; Bluetooth HID to your computer.</p></blockquote>
+<hr>
+<h2>Step 1: Prepare Your Android Phone</h2>
+<ol><li>Pair your Android phone with your Windows PC over <strong>Bluetooth</strong> inside <strong>Padrio -&gt; Devices</strong> and verify manual trackpad/keyboard input works.</li><li>Enable <strong>Developer Options -&gt; USB Debugging</strong> (or <strong>Wireless Debugging</strong>) on your Android phone.</li><li>Open <strong>Padrio -&gt; Profile Menu -&gt; Workspace Mode</strong> and select <strong>AI Operator</strong> <em>(included in Padrio Ultra on Google Play)</em>.</li></ol>
+<hr>
+<h2>Step 2: Install ADB &amp; the Padrio PC Package</h2>
+<p>Open <strong>PowerShell</strong> on Windows 10/11:</p>
+<pre><code># 1. Install Android Platform-Tools (ADB) if not already installed
+winget install Google.PlatformTools
+
+# 2. Install Padrio CLI &amp; MCP Server (recommended via Python 3.10+ or uv)
+pip install padrio
+
+# Optional: add OpenCV support only if using an external USB webcam or HDMI capture card
+pip install &quot;padrio[vision]&quot;</code></pre>
+<p><em>(Alternatively, with <code>uv</code> installed, run <code>uvx padrio mcp</code> with zero permanent install.)</em></p>
+<hr>
+<h2>Step 3: Verify &amp; Generate Your MCP Config</h2>
+<p>Connect your phone via USB (accept the <strong>Allow USB debugging</strong> prompt on screen) or Wireless ADB, then run:</p>
+<pre><code>padrio setup --uvx
+padrio doctor</code></pre>
+<ul><li><strong><code>padrio setup --uvx</code></strong> forwards <code>tcp:8765</code>, verifies <code>AI Operator</code> status, and prints ready-to-paste JSON for your AI client.</li><li><strong><code>padrio doctor</code></strong> checks all 4 layers: ADB binary, authorized phone connection, <code>:8765</code> port forwarding, and <code>mcp_enabled: true</code>.</li></ul>
+<h3>Claude Desktop Config (<code>%APPDATA%\Claude\claude_desktop_config.json</code>)</h3>
+<pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;padrio&quot;: {
+      &quot;command&quot;: &quot;uvx&quot;,
+      &quot;args&quot;: [&quot;padrio&quot;, &quot;mcp&quot;],
+      &quot;env&quot;: {
+        &quot;PADRIO_PORT&quot;: &quot;8765&quot;
+      }
+    }
+  }
+}</code></pre>
+<p><em>(If you installed via <code>pip install padrio</code> instead of <code>uvx</code>, set <code>&quot;command&quot;: &quot;padrio-mcp&quot;</code> and omit <code>&quot;args&quot;</code>.)</em></p>
+<h3>Claude Code / Cursor</h3>
+<pre><code># Claude Code (CLI)
+claude mcp add padrio -- uvx padrio mcp</code></pre>
+<p>In <strong>Cursor Settings -&gt; Features -&gt; MCP -&gt; Add New MCP Server</strong>, choose type <code>command</code> and enter <code>uvx padrio mcp</code> (or <code>padrio-mcp</code>).</p>
+<hr>
+<h2>Safety &amp; Human-in-the-Loop Controls</h2>
+<ul><li><strong>Workspace Mode Gate:</strong> Switching your phone back to <strong>Remote</strong> or <strong>Power</strong> immediately pauses <code>:8765</code> automation until you explicitly switch back to <strong>AI Operator</strong>.</li><li><strong>Watch &amp; Phone Confirmations:</strong> Sensitive prompts invoke <code>padrio_request_approval</code>, displaying an <strong>Allow Once / Stop AI</strong> prompt on your phone and paired Wear OS smartwatch (expiring safely if ignored).</li><li><strong>Emergency Stop:</strong> Tap <strong>Stop AI</strong> on your phone or Wear OS watch (or run <code>padrio stop</code> on PC) at any moment to abort queued actions and release held modifiers/buttons.</li></ul>
+<hr>
+<h2>Troubleshooting</h2>
+<div class="table-wrap"><table><thead><tr><th>Symptom</th><th>Fix</th></tr></thead><tbody><tr><td><code>AI_OPERATOR_REQUIRED</code> / <code>mcp_enabled: false</code></td><td>Open Padrio -&gt; Profile Menu -&gt; switch Workspace Mode to <strong>AI Operator</strong>.</td></tr><tr><td><code>Device unauthorized</code> in <code>padrio doctor</code></td><td>Unlock your phone screen and tap <strong>Allow USB debugging</strong>.</td></tr><tr><td><code>adb: command not found</code></td><td>Install Platform-Tools via <code>winget install Google.PlatformTools</code> and open a new terminal.</td></tr><tr><td>Multiple phones/emulators attached</td><td>Find serial via <code>adb devices</code>, then add <code>&quot;PADRIO_DEVICE&quot;: &quot;&lt;serial&gt;&quot;</code> under <code>&quot;env&quot;</code>.</td></tr></tbody></table></div>
+<hr>
+<h2>Related Links</h2>
+<ul><li><a href="./">Padrio Legal &amp; Privacy Policies</a></li><li><a href="./terms.html">Padrio Terms of Service</a></li><li><a href="https://github.com/akashgohilwork-art/padrio-host" target="_blank" rel="noopener">Padrio Host Open Source Repository</a></li></ul>
+</body>
+</html>
